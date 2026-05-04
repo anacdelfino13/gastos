@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Gastos">
+<title>Mis Gastos — Mayo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #9B6B7E;
+    --rose-mid: #C49BAA;
+    --rose-light: #E8D0D9;
+    --rose-xlight: #F5ECF0;
+    --rose-bg: #FDF8FA;
+    --nu: #6B3FA0;
+    --arq: #1565C0;
+    --debito: #2E7D32;
+    --text: #2D2D2D;
+    --muted: #999;
+    --white: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--rose-bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .header {
+    background: var(--rose);
+    color: white;
+    padding: 20px 20px 20px;
+    flex-shrink: 0;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .header .month { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .total-amt { font-size: 26px; font-weight: 600; }
+  .total-sub { font-size: 10px; opacity: 0.7; margin-top: 1px; text-align: right; }
+  .progress-wrap {
+    background: rgba(255,255,255,0.22);
+    border-radius: 100px; height: 6px; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; border-radius: 100px; background: white;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-labels {
+    display: flex; justify-content: space-between;
+    margin-top: 5px; font-size: 10px; opacity: 0.8;
+  }
+  .pills { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    border-radius: 100px; padding: 4px 10px;
+    font-size: 10px; font-weight: 500;
+  }
+
+  .tabs {
+    display: flex; background: white;
+    border-bottom: 1px solid var(--rose-light);
+    flex-shrink: 0; position: sticky; top: 0; z-index: 10;
+  }
+  .tab-btn {
+    flex: 1; padding: 13px 4px; border: none; background: none;
+    font-size: 12px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .tab-btn.active { color: var(--rose); border-bottom-color: var(--rose); }
+
+  .scroll { flex: 1; padding: 16px; }
+
+  .card {
+    background: white; border-radius: 16px; padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(155,107,126,0.07);
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px; font-weight: 400;
+    color: var(--rose); margin-bottom: 14px;
+  }
+
+  .field { margin-bottom: 12px; }
+  label {
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    display: block; margin-bottom: 5px;
+  }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; padding: 13px 14px;
+    border: 1.5px solid var(--rose-light); border-radius: 12px;
+    font-size: 16px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: var(--rose-xlight);
+    outline: none; transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  select:focus, input:focus { border-color: var(--rose-mid); background: white; }
+
+  .btn-primary {
+    width: 100%; padding: 15px; background: var(--rose); color: white;
+    border: none; border-radius: 14px; font-size: 16px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, transform 0.1s; margin-top: 4px;
+  }
+  .btn-primary:active { transform: scale(0.98); background: #7a5464; }
+  .btn-secondary {
+    width: 100%; padding: 14px; background: white; color: var(--rose);
+    border: 2px solid var(--rose-light); border-radius: 14px; font-size: 15px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; margin-top: 8px;
+  }
+
+  .cat-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--rose-xlight);
+    cursor: pointer;
+  }
+  .cat-item:last-child { border-bottom: none; }
+  .cat-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .cat-info { flex: 1; min-width: 0; }
+  .cat-name { font-size: 13px; font-weight: 500; }
+  .cat-sub  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .mini-bar { height: 3px; background: var(--rose-light); border-radius: 100px; margin-top: 5px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 100px; transition: width 0.4s ease; }
+  .cat-right { text-align: right; flex-shrink: 0; }
+  .cat-real { font-size: 14px; font-weight: 600; }
+  .cat-budget-lbl { font-size: 10px; color: var(--muted); }
+
+  .log-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--rose-xlight);
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+  .log-item:last-child { border-bottom: none; }
+  .log-left { display: flex; align-items: center; gap: 10px; }
+  .log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .log-name { font-size: 13px; font-weight: 500; }
+  .log-meta { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .log-right { display: flex; align-items: center; gap: 6px; }
+  .log-amt { font-size: 14px; font-weight: 600; color: #C0392B; }
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--rose-light); font-size: 16px; padding: 4px 6px; border-radius: 8px;
+  }
+  .del-btn:active { color: #C0392B; }
+
+  .empty { text-align: center; padding: 32px 0; color: var(--muted); font-size: 13px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #2D2D2D; color: white; padding: 10px 20px;
+    border-radius: 100px; font-size: 13px; font-weight: 500;
+    opacity: 0; transition: all 0.3s ease; pointer-events: none;
+    white-space: nowrap; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 540px) {
+    .app { box-shadow: 0 0 40px rgba(155,107,126,0.12); }
+    body { background: #f0e8ec; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Mis Gastos</h1>
+        <div class="month">Mayo 2026</div>
+      </div>
+      <div>
+        <div class="total-amt" id="total-amt">$0</div>
+        <div class="total-sub">de $3.500.000</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="prog-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-labels">
+      <span id="pct-lbl">0% gastado</span>
+      <span id="rem-lbl">$3.500.000 libre</span>
+    </div>
+    <div class="pills">
+      <div class="pill" id="pill-nu">💳 Nu $0</div>
+      <div class="pill" id="pill-arq">💵 ARQ $0</div>
+      <div class="pill" id="pill-deb">🏦 $0</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('registrar')">➕ Registrar</button>
+    <button class="tab-btn" onclick="showTab('cats')">📊 Categorías</button>
+    <button class="tab-btn" onclick="showTab('hist')">📋 Historial</button>
+  </div>
+
+  <div class="scroll">
+    <div class="panel active" id="tab-registrar">
+      <div class="card">
+        <div class="card-title">Nuevo gasto</div>
+        <div class="field">
+          <label>Categoría</label>
+          <select id="sel-cat"><option value="">Selecciona...</option></select>
+        </div>
+        <div class="field">
+          <label>Monto ($)</label>
+          <input type="number" id="inp-amt" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Nota (opcional)</label>
+          <input type="text" id="inp-desc" placeholder="ej: Rappi sábado">
+        </div>
+        <button class="btn-primary" onclick="addExpense()">Registrar</button>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-cats">
+      <div class="card">
+        <div class="card-title">Por categoría</div>
+        <div id="cat-list"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-hist">
+      <div class="card">
+        <div class="card-title">Movimientos</div>
+        <div id="log-list"><div class="empty">Aún no hay gastos 🌸</div></div>
+      </div>
+      <button class="btn-secondary" onclick="exportCSV()">Exportar CSV para Excel ↓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUDGET = 3500000;
+const KEY = 'gastos_mayo2026';
+
+const CATS = [
+  { id:'compensar',   name:'Seguridad social', icon:'🏥', color:'#9B6B7E', bg:'#F5ECF0', medio:'Débito',  budget:499000  },
+  { id:'deposito',    name:'Depósito',          icon:'🏠', color:'#9B6B7E', bg:'#F5ECF0', medio:'Nu TC',   budget:341000  },
+  { id:'celular',     name:'Celular Claro',      icon:'📱', color:'#C49BAA', bg:'#F5ECF0', medio:'Nu TC',   budget:79000   },
+  { id:'gym',         name:'Gym Smart Fit',      icon:'💪', color:'#C49BAA', bg:'#F5ECF0', medio:'Nu TC',   budget:120000  },
+  { id:'nala',        name:'Nala',               icon:'🐱', color:'#639922', bg:'#EAF3DE', medio:'Nu TC',   budget:152000  },
+  { id:'rappi',       name:'Rappi',              icon:'🛵', color:'#E24B4A', bg:'#FCEBEB', medio:'Nu TC',   budget:500000  },
+  { id:'uber',        name:'Uber / transporte',  icon:'🚗', color:'#C49BAA', bg:'#F5ECF0', medio:'Nu TC',   budget:210000  },
+  { id:'salud',       name:'Salud / Farmatodo',  icon:'💊', color:'#1D9E75', bg:'#E1F5EE', medio:'Nu TC',   budget:150000  },
+  { id:'belleza',     name:'Belleza',            icon:'💅', color:'#D4537E', bg:'#FBEAF0', medio:'Nu TC',   budget:200000  },
+  { id:'salidas',     name:'Salidas / ocio',     icon:'🎉', color:'#BA7517', bg:'#FAEEDA', medio:'Nu TC',   budget:180000  },
+  { id:'ropa',        name:'Ropa / compras',     icon:'🛍️', color:'#7F77DD', bg:'#EEEDFE', medio:'Nu TC',   budget:250000  },
+  { id:'streaming',   name:'Disney+ / HBO',      icon:'📺', color:'#C49BAA', bg:'#F5ECF0', medio:'Nu TC',   budget:62000   },
+  { id:'spotify',     name:'Spotify',            icon:'🎵', color:'#1D9E75', bg:'#E1F5EE', medio:'Nu TC',   budget:18500   },
+  { id:'icloud',      name:'iCloud 2TB',         icon:'☁️', color:'#378ADD', bg:'#E6F1FB', medio:'Nu TC',   budget:44900   },
+  { id:'subs_usd',    name:'ChatGPT / Claude',   icon:'🤖', color:'#534AB7', bg:'#EEEDFE', medio:'ARQ USD', budget:80000   },
+  { id:'imprevistos', name:'Imprevistos',        icon:'⚡', color:'#888',    bg:'#F5F5F5', medio:'Nu TC',   budget:150000  },
+];
+
+const MEDIO_COLORS = { 'Nu TC':'#6B3FA0', 'ARQ USD':'#1565C0', 'Débito':'#2E7D32' };
+
+const sel = document.getElementById('sel-cat');
+CATS.forEach(c => {
+  const o = document.createElement('option');
+  o.value = c.id;
+  o.textContent = c.icon + ' ' + c.name;
+  sel.appendChild(o);
+});
+
+let expenses = [];
+try { expenses = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) {}
+
+const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(expenses)); } catch(e) {} }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function addExpense() {
+  const catId = sel.value;
+  const amt = parseFloat(document.getElementById('inp-amt').value);
+  const desc = document.getElementById('inp-desc').value.trim();
+  if (!catId || !amt || amt <= 0) { toast('Completa categoría y monto'); return; }
+  const cat = CATS.find(c => c.id === catId);
+  expenses.unshift({
+    id: Date.now(), catId, catName: cat.name, icon: cat.icon,
+    color: cat.color, medio: cat.medio, amount: amt,
+    desc: desc || cat.name,
+    date: new Date().toLocaleDateString('es-CO', {day:'2-digit', month:'2-digit'})
+  });
+  save();
+  document.getElementById('inp-amt').value = '';
+  document.getElementById('inp-desc').value = '';
+  sel.value = '';
+  render();
+  toast('✓ Guardado');
+}
+
+function del(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  save(); render(); toast('Eliminado');
+}
+
+function render() {
+  const total = expenses.reduce((s,e) => s + e.amount, 0);
+  const pct = Math.min(100, Math.round(total / BUDGET * 100));
+  document.getElementById('total-amt').textContent = fmt(total);
+  const pb = document.getElementById('prog-bar');
+  pb.style.width = pct + '%';
+  pb.style.background = pct > 90 ? '#E24B4A' : pct > 70 ? '#EF9F27' : 'white';
+  document.getElementById('pct-lbl').textContent = pct + '% gastado';
+  document.getElementById('rem-lbl').textContent = fmt(Math.max(0, BUDGET - total)) + ' libre';
+
+  const byM = {'Nu TC':0,'ARQ USD':0,'Débito':0};
+  expenses.forEach(e => { byM[e.medio] = (byM[e.medio]||0) + e.amount; });
+  document.getElementById('pill-nu').textContent  = '💳 Nu ' + fmt(byM['Nu TC']);
+  document.getElementById('pill-arq').textContent = '💵 ARQ ' + fmt(byM['ARQ USD']);
+  document.getElementById('pill-deb').textContent = '🏦 ' + fmt(byM['Débito']);
+
+  const bycat = {};
+  expenses.forEach(e => { bycat[e.catId] = (bycat[e.catId]||0) + e.amount; });
+
+  const catList = document.getElementById('cat-list');
+  catList.innerHTML = '';
+  CATS.forEach(cat => {
+    const spent = bycat[cat.id] || 0;
+    const p = Math.min(100, Math.round(spent / cat.budget * 100));
+    const over = spent > cat.budget;
+    const div = document.createElement('div');
+    div.className = 'cat-item';
+    div.onclick = () => { sel.value = cat.id; showTab('registrar'); document.getElementById('inp-amt').focus(); };
+    div.innerHTML = `
+      <div class="cat-icon" style="background:${cat.bg}">${cat.icon}</div>
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-sub" style="color:${MEDIO_COLORS[cat.medio]}">${cat.medio}</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${p}%;background:${over?'#E24B4A':cat.color}"></div></div>
+      </div>
+      <div class="cat-right">
+        <div class="cat-real" style="color:${over?'#E24B4A':cat.color}">${fmt(spent)}</div>
+        <div class="cat-budget-lbl">/ ${fmt(cat.budget)}</div>
+      </div>`;
+    catList.appendChild(div);
+  });
+
+  const logList = document.getElementById('log-list');
+  if (!expenses.length) {
+    logList.innerHTML = '<div class="empty">Aún no hay gastos 🌸</div>';
+  } else {
+    logList.innerHTML = '';
+    expenses.forEach(e => {
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = `
+        <div class="log-left">
+          <div class="log-dot" style="background:${e.color}"></div>
+          <div>
+            <div class="log-name">${e.desc}</div>
+            <div class="log-meta">${e.date} · <span style="color:${MEDIO_COLORS[e.medio]};font-weight:600">${e.medio}</span></div>
+          </div>
+        </div>
+        <div class="log-right">
+          <div class="log-amt">${fmt(e.amount)}</div>
+          <button class="del-btn" onclick="del(${e.id})">✕</button>
+        </div>`;
+      logList.appendChild(div);
+    });
+  }
+}
+
+function showTab(id) {
+  ['registrar','cats','hist'].forEach((t,i) => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===id);
+    document.querySelectorAll('.tab-btn')[i].classList.toggle('active', t===id);
+  });
+}
+
+function exportCSV() {
+  if (!expenses.length) { toast('No hay gastos aún'); return; }
+  const bycat = {};
+  expenses.forEach(e => { bycat[e.catId] = (bycat[e.catId]||0) + e.amount; });
+  let csv = 'Fecha,Categoría,Descripción,Medio,Monto\n';
+  expenses.forEach(e => { csv += `${e.date},"${e.catName}","${e.desc}","${e.medio}",${e.amount}\n`; });
+  csv += '\nResumen\nCategoría,Presupuesto,Real,Diferencia\n';
+  CATS.forEach(c => { const s=bycat[c.id]||0; csv+=`"${c.name}",${c.budget},${s},${c.budget-s}\n`; });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'gastos_mayo2026.csv';
+  a.click();
+  toast('CSV descargado');
+}
+
+render();
+</script>
+</body>
+</html>
